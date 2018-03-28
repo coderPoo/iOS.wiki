@@ -74,8 +74,131 @@ NSTimer内存泄露的坑很多人都遇见过，为了避免内存泄露，大�
 ```
 __回到问题，为啥vc的dealloc方法进不去？__
 
+  
+  
+从以上关系图可见，只要runLoop存活，vc必然存活，所以vc的dealloc方法自然就不会执行。因此，将timer的销毁方法放在dealloc中必然造成内存泄漏！   
+基于这种关系链，只要销毁两条线中的任意一条，就不会出现内存泄漏  
+所以出现了这种方案：
+
+```
+- (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
+    [_timer0 invalidate];
+}
+```
+这样做简单粗暴，直接将两条线都销毁，确实没有内存泄漏，可以满足部分场景。但是如果在这个vc基础上push一个新vc，而原vc的定时器还要继续工作，这种方案显然无法满足需求。
+
+虽然NSRunLoop提供了addTimer接口，但是并没有提供removeTimer接口，显然，runLoop与timer这条线无法直接销毁，所以只能从vc与timer持有关系入手。
+(CFRunLoopRef有这种接口)
+
+```
+CF_EXPORT void CFRunLoopAddTimer(CFRunLoopRef rl, CFRunLoopTimerRef timer, CFRunLoopMode mode);  
+CF_EXPORT void CFRunLoopRemoveTimer(CFRunLoopRef rl, CFRunLoopTimerRef timer, CFRunLoopMode mode);
+
+```
+思路很简单，以NSProxy为基类，创建一个weak proxy类，弱引用target即可，关系图如下：
+
+proxy弱引用vc，所以vc可以释放，当vc执行dealloc，在dealloc内部销毁timer即可
+
+proxy可以这么写：
+
+.h文件
+```
+#import <Foundation/Foundation.h>
+
+@interface TimerProxy : NSProxy
+
+@property(nonatomic,weak,readonly) id target;
+
++ (instancetype)proxyWithTarget:(id)target;
+
+@end
+
+```
+.m文件
+```
+#import "TimerProxy.h"
+
+@interface TimerProxy ()
+
+@property(nonatomic,weak) id target;
+
+@end
 
 
+@implementation TimerProxy
 
+- (instancetype)initWithTarget:(id)target {
+    _target = target;
+    return self;
+}
+
++ (instancetype)proxyWithTarget:(id)target {
+    return [[self alloc] initWithTarget:target];
+}
+
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)sel {
+    NSMethodSignature *signature = [_target methodSignatureForSelector:sel];
+    return signature;
+}
+
+-(void)forwardInvocation:(NSInvocation *)invocation {
+    if ([_target respondsToSelector:invocation.selector]) {
+        [invocation invokeWithTarget:_target];
+    }
+}
+
+- (NSUInteger)hash {
+    return [_target hash];
+}
+
+- (Class)superclass {
+    return [_target superclass];
+}
+
+- (BOOL)isKindOfClass:(Class)aClass {
+    return [_target isKindOfClass:aClass];
+}
+
+-(BOOL)isMemberOfClass:(Class)aClass {
+    return [_target isMemberOfClass:aClass];
+}
+
+- (BOOL)conformsToProtocol:(Protocol *)aProtocol {
+    return [_target conformsToProtocol:aProtocol];
+}
+
+- (BOOL)isProxy {
+    return YES;
+}
+
+- (NSString *)description {
+    return [_target description];
+}
+
+- (NSString *)debugDescription {
+    return [_target debugDescription];
+}
+
+@end
+
+```
+此时代码主要这样写就可以了
+```
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    // Do any additional setup after loading the view.
+    
+    TimerProxy *proxy = [TimerProxy proxyWithTarget:self];
+    _timer = [NSTimer scheduledTimerWithTimeInterval:1.0 target:proxy selector:@selector(handleTimer:) userInfo:nil repeats:YES];
+    [[NSRunLoop currentRunLoop] addTimer:_timer forMode:NSRunLoopCommonModes];
+    [_timer fire];
+}
+
+- (void)dealloc {
+    [_timer invalidate];
+    _timer = nil;
+}
+```
 
 
