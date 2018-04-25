@@ -201,4 +201,8 @@ proxy可以这么写：
 }
 ```
 
+* 子线程中开启 NSTimer，以及NSTimer与NSRunLoop关系
+
+如果子线程中
+
 
