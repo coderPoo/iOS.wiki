@@ -54,7 +54,7 @@ Podfile文件的格式如下：
 	
   	pod 'JSONKit', '~> 1.4'                      #第三方库以及版本号
 
-	target 'GZCarApp' do                         #项目的target
+	target 'XBPodSDK' do                         #项目的target
     	# use_frameworks!
 	end
 上面的格式比较简单，查看更多详情，请跳转到链接[Podfile介绍](http://guides.cocoapods.org/using/the-podfile.html)
@@ -615,7 +615,7 @@ Spec Repo是所有的Pods的一个索引，就是一个容器，所有公开的P
 
 6. ##### resource_bundles：资源文件
 		s.ios.resource_bundle = { 'MapBox' => 'MapView/Map/Resources/*.png' }
-		s.resource_bundles = {   'GZCSSDK' => ['GZCSSDK/Assets/**']}
+		s.resource_bundles = {   'XBPodSDK' => ['XBPodSDK/Assets/**']}
 
 7. ##### exclude_files:被排除的文件
 		spec.ios.exclude_files = 'Classes/osx’
@@ -687,7 +687,7 @@ Spec Repo是所有的Pods的一个索引，就是一个容器，所有公开的P
 	 > No
 	
 	What is your class prefix?
-	 > GZ
+	 > XB
 	 
 当你回答完问题后，项目工程就自动创建好并且打开了。
 
@@ -791,7 +791,7 @@ Spec Repo是所有的Pods的一个索引，就是一个容器，所有公开的P
 在创建好的Pod项目工程下，存在一个以工程名命名的podspec文件，podspec文件格式如下：
 
 	Pod::Spec.new do |s|
-	  s.name             = 'GZLoginSDK'    //工程名
+	  s.name             = 'XBPodSDK'    //工程名
 	  s.version          = '1.0.3'         //工程version
 	  s.summary          = 'Login SDK'     //工程摘要
 	  s.description      = "登录组件"       //工程描述
@@ -805,7 +805,7 @@ Spec Repo是所有的Pods的一个索引，就是一个容器，所有公开的P
 	  s.source_files = 'XBPodSDK/Classes/**/*'   //工程源文件
 	  
 	  s.resource_bundles = {       //工程资源文件
-	    'GZLoginSDK' => ['XBPodSDK/Assets/*.*']
+	    'XBPodSDK' => ['XBPodSDK/Assets/*.*']
 	  }
 	
 	  s.public_header_files = 'XBPodSDK/Classes/**/*.h'   //工程公有头文件
@@ -823,8 +823,8 @@ Spec Repo是所有的Pods的一个索引，就是一个容器，所有公开的P
 	
 当看到
 
-	-> illidan (1.0.3)
-	illidan passed validation.
+	-> XBPodSDK (1.0.3)
+	XBPodSDK passed validation.
 	
 时，说明验证通过了，不过这只是这个podspec文件是合格的，不一定说明这个Pod是可以用的，我们需要再本地做一下验证
 
@@ -834,7 +834,7 @@ Spec Repo是所有的Pods的一个索引，就是一个容器，所有公开的P
 
 	platform :ios, '7.0'
 
-然后执行pod install命令安装依赖，打开项目工程，可以看到库文件都被加载到Pods子项目中了，不过它们并没有在Pods目录下，而是跟测试项目一样存在于Development Pods/illidan中，这是因为我们是在本地测试，而没有把podspec文件添加到Spec Repo中的缘故。
+然后执行pod install命令安装依赖，打开项目工程，可以看到库文件都被加载到Pods子项目中了，不过它们并没有在Pods目录下，而是跟测试项目一样存在于Development Pods/XBPodSDK中，这是因为我们是在本地测试，而没有把podspec文件添加到Spec Repo中的缘故。
 
 在项目中编写代码，测试库文件无误后就可以开始下一步了，提交podspec到Spec Repo中
 
@@ -845,7 +845,7 @@ Spec Repo是所有的Pods的一个索引，就是一个容器，所有公开的P
 	$ pod repo push ios_specs XBPodSDK --allow-warnings --verbose --use-libraries --sources=https://github.com/CocoaPods/Specs
 	
 完成之后这个组件库就添加到我们私有的Spec Repo中了，可以进入到~/.cocoapods/repos/ios_specs目录下查看，在我们的Spec Repo远端仓库也有了一次提交。至此，我们整个组件库就已经制作完成了。
-上面命令中的illidan是你具体需要提交的podspec文件
+上面命令中的XBPodSDK是你具体需要提交的podspec文件
 ####备注 
 为了解决每次提交podspec文件都需要输入很长命令的问题，本人写了一个shell脚本名字叫pod.sh:
 
