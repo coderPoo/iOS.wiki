@@ -647,7 +647,7 @@ Spec Repo是所有的Pods的一个索引，就是一个容器，所有公开的P
   			end
 		end
 
-##4私有库创建
+## 4.私有库创建
 ###创建私有 Spec Repo
 
 ####Spec Repo介绍
