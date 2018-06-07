@@ -1,6 +1,6 @@
-[1.CocoaPods简介](#1.CocoaPods简介)
-[2.podfile文件讲解](#2.podfile文件讲解)
-[3.podspec文件讲解](#3.podspec文件讲解)
+[1.CocoaPods简介](#1CocoaPods简介)
+[2.podfile文件讲解](#2podfile文件讲解)
+[3.podspec文件讲解](#3podspec文件讲解)
 <a href="4.私有库创建">4.私有库创建
 
 ## 1. CocoaPods简介
