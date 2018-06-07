@@ -1,7 +1,7 @@
-[1.CocoaPods简介](#1-cocoapods简介)
-[2.podfile文件讲解](#2podfile文件讲解)
-[3.podspec文件讲解](#3podspec文件讲解)
-[4.私有库创建](#4私有库创建)
+[1.CocoaPods简介](#1-cocoapods简介)  
+[2.podfile文件讲解](#2podfile文件讲解)  
+[3.podspec文件讲解](#3podspec文件讲解)  
+[4.私有库创建](#4私有库创建)  
 
 ## 1. CocoaPods简介
 CocoaPods是一个用来帮助我们管理iOS第三方依赖库的工具。它可以解决库与库之间的依赖关系,目的是让我们能自动化的、集中的、直观的管理第三方开源库。
