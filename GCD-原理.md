@@ -13,15 +13,19 @@ GCD的源码libdispatch版本很多，源代码风格各版本都有不同，但
 >  - #define DISPATCH_DECL(name) typedef struct name##_s *name##_t -
 
 
+
 ## GCD方法中相关问题
 ### 1.滥用单例之dispatch_once死锁
 
 #### 现象
 
-上周排查了一个bug，现象很简单，就是个Crash问题。但是读了一下crash Log以后，却发现堆栈报的错误信息却是第一次见到（吹牛的说，我在国内的iOS也能算第十二人了），包含以下还未符号化信息：
+上周排查了一个bug，现象很简单，就是个Crash问
+题。但是读了一下crash Log以后，却发现堆栈报的错误信息却是第一次见到（吹牛的说，我在国内的iOS也能算第十二人了），包含以下还未符号化信
 
- `
-Application Specific Information:  
+上周排查了一个bug，现象很简单，就是个Crash问
+题。但是读了一下crash Log以后，却发现堆栈报的错误信息却是第一次见到（吹牛的说，我在国内的iOS也能算第十二人了），包含以下还未符号化信
+
+29Application Specific Information:  
 com.xxx.yyy failed to scene-create in time  
  
 Elapsed total CPU time (seconds): hhh秒 (user hhh, system 0.000), k% CPU  
@@ -33,9 +37,10 @@ Thread 0:
 1   libsystem_platform.dylib          0x36d3d430 _os_semaphore_wait + 8  
 2   libdispatch.dylib                 0x36be04a6 dispatch_once_f + 250  
 3   xxxx                              偏移量 0x4000 + 947290  
- 
 
-`
+
+
+***
 
 无符号化的crash 堆栈暂时不去管它，我们重点关注com.xxx.yyy failed to scene-create in time。如果理解无误的话，这句话提示我们：我们的应用程序在规定的时间没能加载成功，无法显示。看起来这个原因是启动加载过长直接被干掉。那么问题来了，原因具体是啥？
 
@@ -71,6 +76,7 @@ demo的代码很简单，如下：
 }
  
 @end
+
 `
   
 `
