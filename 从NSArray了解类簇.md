@@ -1,0 +1,1 @@
+最近公司使用runtime swizlle 写几个分类主要 防止数组越界和字典传空，引起了几个崩溃。所以想研究一下__NSPlaceholderArray、__NSArray0和__NSSingleObjectArrayI到底是个什么"wanyi",做了一些笔记.
